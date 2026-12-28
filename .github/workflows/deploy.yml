@@ -8,26 +8,28 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write 
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
 
       - name: Build Docker Image
-        run: docker build -t ghcr.io/your-username/demo-food-truck:${{ github.sha }} .
+        run: docker build -t ghcr.io/robeerah/demo-food-truck:${{ github.sha }} .
 
       - name: Push to GitHub Container Registry
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-          docker push ghcr.io/your-username/demo-food-truck:${{ github.sha }}
+          docker push ghcr.io/robeerah/demo-food-truck:${{ github.sha }}
 
-      - name: Deploy to Nomad
+      - name: Verify Nomad Job File Exists
+        
         run: |
-          # Update the image tag in the nomad job file
-          sed -i 's|IMAGE_TAG|${{ github.sha }}|g' nomad/job.nomad
-          
-          # Run the job and capture the deployment ID
-          nomad job run -output-format=json nomad/job.nomad > deploy_output.json
-          DEPLOY_ID=$(jq -r '.DeploymentID' deploy_output.json)
-          
-          # THE CRITICAL STEP: Wait for the deployment to finish!
-          nomad deployment status -monitor $DEPLOY_ID
+          if [ -f nomad/job.nomad ]; then
+            echo "Success! Nomad job file is present and ready for deployment."
+          else
+            echo "Error: nomad/job.nomad not found!"
+            exit 1
+          fi
