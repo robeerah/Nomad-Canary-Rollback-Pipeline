@@ -1,0 +1,11 @@
+# This lab's own Consul. All ports differ from the defaults, so it cannot clash
+# with another lab that uses 8300/8500/etc.
+name: canary-lab
+services:
+  consul:
+    image: hashicorp/consul:1.20.1
+    network_mode: host # Consul must reach the ports Nomad publishes on 127.0.0.1
+    command: >
+      agent -dev -node=canary-lab -bind=127.0.0.1 -client=127.0.0.1
+      -http-port=18500 -server-port=18300 -serf-lan-port=18301
+      -serf-wan-port=18302 -dns-port=18600 -grpc-port=18502 -grpc-tls-port=18503
