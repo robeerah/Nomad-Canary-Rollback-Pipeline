@@ -8,7 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 
 # Change false to true, commit and push to main to demo a bad deploy.
-ARG SIMULATE_FAILURE=true
+ARG SIMULATE_FAILURE=false
 ENV SIMULATE_FAILURE=$SIMULATE_FAILURE
 
 EXPOSE 8080
