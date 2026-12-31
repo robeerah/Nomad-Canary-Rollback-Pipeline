@@ -1,3 +1,8 @@
+variable "image" {
+  type        = string
+  description = "Full image name with a commit tag, never :latest"
+}
+
 job "demo-food-truck" {
   datacenters = ["dc1"]
   type        = "service"
@@ -10,9 +15,15 @@ job "demo-food-truck" {
     update {
       max_parallel     = 1      # Only update 1 instance at a time
       min_healthy_time = "10s"  # Must stay healthy for 10 seconds before moving on
-      healthy_deadline = "2m"   # If it's not healthy in 2 mins, give up and rollback
+      healthy_deadline = "45s"  # If it's not healthy in 45s, give up and roll back
       canary           = 1      # 1 instance is the canary (taste tester)
       auto_revert      = true   # If the canary fails, automatically go back to the old version!
+      auto_promote     = true   # If the canary is healthy, carry on without a human
+      health_check     = "checks"
+
+      # 0 = fail on the FIRST unhealthy copy. Otherwise Nomad keeps retrying the
+      # bad version until this deadline (default 10m) before rolling back.
+      progress_deadline = "0s"
     }
 
     network {
@@ -39,8 +50,7 @@ job "demo-food-truck" {
       driver = "docker"
 
       config {
-        
-        image = "ghcr.io/robeerah/demo-food-truck:latest" 
+        image = var.image
         ports = ["http"]
       }
 
